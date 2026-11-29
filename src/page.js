@@ -194,6 +194,7 @@
   function lignesCircuits() {
     const out = [];
     for (const [reg, R] of Object.entries(resultat.regimes)) for (const c of Object.values(R.circuits)) {
+      if (!(c.q > 0)) continue; // circuit sans émetteur relié : rien à annoncer
       out.push({ reg, c, crit: c.critique ? nomNoeud(c.critique) : "-" });
     }
     return out;

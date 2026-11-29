@@ -2,6 +2,14 @@
 
 <!-- Dernière entrée en haut. Une entrée par session de travail ou par décision. Date au format AAAA-MM-JJ. -->
 
+## 2026-11-30 (publication)
+- Demande de Marius : publier la calculette (dépôt GitHub, GitHub Pages, carte du Hub).
+- Dépôt public `mamalric/calculette-chauffage-eau-glacee` créé le 2026-11-29 au soir : commits cf6a3d8 (première version) et b76865f (le test de la copie commune compare sans tenir compte des fins de ligne ; sa première écriture, cassée par l'échappement de la commande, était passée au commit parce qu'un tube masquait l'échec de node).
+- GitHub Pages depuis `main`, à la racine : https://mamalric.github.io/calculette-chauffage-eau-glacee/. Vérifiée en ligne : l'exemple calcule (1,97 m³/h sous 47,7 kPa, aucune alerte), `window.B27` répond (convention `b27-outil 1`), `llms.txt`, `b27-outil.json`, le moteur, les images des matériaux et l'icône sont servis, aucune erreur dans la console.
+- Hub (`dev/2026-08-29_Hub d'accueil outils et app`) : carte "Dimensionnement des réseaux de chauffage et d'eau glacée" ajoutée au catalogue en catégorie Chauffage, badge bêta, commit 452f728 poussé sur `dev` et `main` ; `tests/verifier_catalogue.py` la trouve conforme (3 avertissements déjà présents avant). Vérifiée en ligne : 16 outils, carte dans le rayon Chauffage, lien vers la calculette. Un navigateur qui avait déjà ouvert le Hub peut garder l'ancien catalogue en cache quelques minutes.
+- Correction : sur un réseau sans émetteur relié, la pastille d'en-tête affichait "0,00 m³/h · 0 kPa". Les circuits à débit nul ne sont plus annoncés (pastille, chiffres clés, tableau des circuits, note) ; vérifié dans la page (pastille "Pompe" en attente sur un réseau neuf, exemple inchangé) et par les 33 tests.
+- Reste à faire : essais de Marius sur une affaire (organes de tronçon, vannes 2 voies, vannes indépendantes de la pression, mode 4 tubes), relecture de la note.
+
 ## 2026-11-29 (pilotage par une IA)
 - Demande de Marius : brancher le pilotage par une IA, convention `b27-outil 1` de la Calculette Eau froide (`docs/pilotage-ia.md` de ce projet-là).
 - Partie commune recopiée par `_modele/_outils/pilotage-ia/copier.py` dans `src/pilotage_ia.js` (identique à la copie maîtresse, vérifié par les tests) ; ligne ajoutée au tableau des calculettes branchées de son `LISEZMOI.md`.
