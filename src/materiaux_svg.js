@@ -14,12 +14,13 @@
     ppr: { fut: ["#173d1a", "#3a7e35", "#62ad55", "#c6ecb6", "#4c9443", "#1d4a20"], coupe: "#6db35f", paroi: 0.26 },
     multicouche: { fut: ["#7f858b", "#c9cdd2", "#eef0f2", "#ffffff", "#dadde1", "#8a9096"], coupe: "#f4f5f6", paroi: 0.22, alu: true },
     galva: { fut: ["#3a3f44", "#7d848a", "#aeb5bb", "#e2e6e9", "#959ca2", "#42474c"], coupe: "#a9b0b6", paroi: 0.16, paillettes: true },
-    // Acier noir (Calculette Chauffage et eau glacée) : dessin seul, pas de rendu Blender
+    // Aciers du chauffage (Calculette Chauffage et eau glacée) : rendus Blender depuis le
+    // 2026-11-30 ; ces teintes ne servent plus qu'en secours
     acier: { fut: ["#121314", "#2c2f31", "#4b5053", "#8d9396", "#3a3e41", "#161819"], coupe: "#6f7477", paroi: 0.16 },
     acierLeger: { fut: ["#121314", "#2c2f31", "#4b5053", "#8d9396", "#3a3e41", "#161819"], coupe: "#6f7477", paroi: 0.11 },
     acierPression: { fut: ["#1b1d1f", "#34383b", "#575d61", "#a0a6aa", "#454a4e", "#1f2224"], coupe: "#7c8185", paroi: 0.13 }
   };
-  const IMAGES = new Set(["cuivre", "inox", "pvcc63", "pvcc4", "pex", "ppr", "multicouche", "galva"]);
+  const IMAGES = new Set(["cuivre", "inox", "pvcc63", "pvcc4", "pex", "ppr", "multicouche", "galva", "acier", "acierLeger", "acierPression"]);
   let n = 0;
   function svg(id, l, h) {
     const m = M[id] || M.cuivre, k = "mt" + (++n);
@@ -52,7 +53,7 @@ ${anneaux}
 </svg>`;
   }
   /* Rendu réaliste fait par Blender (tests/rendu_materiaux.py) : le tube avec son raccord typique
-     (manchon à braser, raccord à sertir, manchon collé, polyfusion, filetage), sa couleur et sa
+     (manchon à braser, raccord à sertir, manchon collé, polyfusion, filetage, soudure), sa couleur et sa
      brillance. Le dessin SVG ci-dessus reste en secours si l'image manque. */
   function rendu(id, l, h) {
     if (!M[id]) id = "cuivre";

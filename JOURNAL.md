@@ -2,6 +2,12 @@
 
 <!-- Dernière entrée en haut. Une entrée par session de travail ou par décision. Date au format AAAA-MM-JJ. -->
 
+## 2026-11-30 (vignettes 3D des aciers)
+- Demande de Marius : rendre les trois aciers en 3D comme les autres canalisations (ils n'avaient que le dessin SVG ombré).
+- Script Blender de la Calculette Eau froide repris dans `tests/rendu_materiaux.py` (même scène, même lumière, un té par matériau) et complété des trois aciers, rendus par Blender 5.2 sans interface dans `img/materiaux/` (520 x 300, 22 Ko chacun) : `acier` (NF EN 10255 série moyenne, filetable) en tube noir verni, té fileté en fonte malléable noire à bande renforcée, filasse au pied des bouches et filets nus au bout ouvert ; `acierLeger` (soudé série légère) en tube noir à paroi mince soudé bout à bout sur un té à souder en acier brut, cordon de soudure et zone de chauffe à chaque bouche ; `acierPression` (NF EN 10216-1 ou 10217-1) en tube calaminé à paroi épaisse, té forgé à souder, marquage "EN 10216-1" peint sur le tube. Premier essai écarté : bandes de revenu bleues et brunes trop marquées, calamine tachetée qui faisait penser au galvanisé.
+- `src/materiaux_svg.js` : les trois aciers passent aux images ; leurs teintes SVG restent en secours. Vérifié dans la page : les onze vignettes du matériau par défaut sont des rendus, aucune en dessin de secours.
+- Reste à faire : republier en ligne à la demande de Marius.
+
 ## 2026-11-30 (publication)
 - Demande de Marius : publier la calculette (dépôt GitHub, GitHub Pages, carte du Hub).
 - Dépôt public `mamalric/calculette-chauffage-eau-glacee` créé le 2026-11-29 au soir : commits cf6a3d8 (première version) et b76865f (le test de la copie commune compare sans tenir compte des fins de ligne ; sa première écriture, cassée par l'échappement de la commande, était passée au commit parce qu'un tube masquait l'échec de node).
