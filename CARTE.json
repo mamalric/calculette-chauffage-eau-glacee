@@ -1,0 +1,530 @@
+{
+ "format": "carte-projet 1",
+ "titre": "Calculette Chauffage et eau glacée : le parcours de l'utilisateur",
+ "sous_titre": [
+  "Version 1, validée le 2026-11-29",
+  "D'après les décisions du cahier des charges du 2026-11-29 (docs/cahier-des-charges.md)."
+ ],
+ "titre_pos": [
+  40.0,
+  25.0
+ ],
+ "legende": {
+  "x": 1080.0,
+  "y": 20.0,
+  "l": 700.0,
+  "h": 100.0
+ },
+ "zones": [
+  {
+   "id": "z1",
+   "titre": "Saisie : projet, circuits et synoptique bitube",
+   "x": 40.0,
+   "y": 140.0,
+   "l": 1740.0,
+   "h": 310.0
+  },
+  {
+   "id": "z2",
+   "titre": "Calcul : NF EN 12828+A1, NF DTU 65.16, guide COSTIC 2018",
+   "x": 40.0,
+   "y": 490.0,
+   "l": 1740.0,
+   "h": 320.0
+  },
+  {
+   "id": "z3",
+   "titre": "Ce que l'outil rend",
+   "x": 40.0,
+   "y": 850.0,
+   "l": 1740.0,
+   "h": 190.0
+  },
+  {
+   "id": "zp",
+   "titre": "Mis de côté pour l'instant (v2 et après)",
+   "x": 40.0,
+   "y": 1080.0,
+   "l": 850.0,
+   "h": 200.0
+  },
+  {
+   "id": "zq",
+   "titre": "Décisions du 2026-11-29",
+   "x": 930.0,
+   "y": 1080.0,
+   "l": 850.0,
+   "h": 200.0
+  }
+ ],
+ "tuiles": [
+  {
+   "id": "pr",
+   "x": 80.0,
+   "y": 200.0,
+   "l": 240.0,
+   "h": 80.0,
+   "etat": "fait",
+   "titre": "Projet et hypothèses",
+   "texte": [
+    "fluide (eau ou glycol), régimes, critères 10 et 15 mmCE/m, matériau"
+   ],
+   "note": "vérifié dans l'app le 2026-11-29"
+  },
+  {
+   "id": "ci",
+   "x": 380.0,
+   "y": 200.0,
+   "l": 240.0,
+   "h": 80.0,
+   "etat": "fait",
+   "titre": "Circuits et pompes",
+   "texte": [
+    "chauffage, eau glacée, réversible 2 tubes ou 4 tubes"
+   ],
+   "note": "vérifié dans l'app le 2026-11-29"
+  },
+  {
+   "id": "sy",
+   "x": 680.0,
+   "y": 200.0,
+   "l": 840.0,
+   "h": 80.0,
+   "etat": "fait",
+   "titre": "Synoptique bitube",
+   "texte": [
+    "repris de l'Eau froide : niveaux, tracé à angle droit, couleurs par paramètre ; aller et retour en double trait"
+   ],
+   "note": "vérifié ; régime chaud ou froid d'un clic"
+  },
+  {
+   "id": "pu",
+   "x": 380.0,
+   "y": 340.0,
+   "l": 240.0,
+   "h": 80.0,
+   "etat": "hors_app",
+   "titre": "Puissances",
+   "texte": [
+    "Pléiades (déperditions, apports) ou choix des émetteurs"
+   ],
+   "note": ""
+  },
+  {
+   "id": "em",
+   "x": 680.0,
+   "y": 340.0,
+   "l": 240.0,
+   "h": 80.0,
+   "etat": "fait",
+   "titre": "Émetteurs et groupes",
+   "texte": [
+    "puissance chaude et froide ou débit, organe terminal ; groupe x n"
+   ],
+   "note": "vérifié dans l'app le 2026-11-29"
+  },
+  {
+   "id": "tr",
+   "x": 980.0,
+   "y": 340.0,
+   "l": 240.0,
+   "h": 80.0,
+   "etat": "en_cours",
+   "titre": "Tronçons",
+   "texte": [
+    "longueur, niveau, matériau en vignettes, acier noir compris"
+   ],
+   "note": "page codée ; à essayer sur une affaire"
+  },
+  {
+   "id": "og",
+   "x": 1280.0,
+   "y": 340.0,
+   "l": 240.0,
+   "h": 80.0,
+   "etat": "en_cours",
+   "titre": "Organes sur les tronçons",
+   "texte": [
+    "équilibrage en pied de colonne, vannes 2 ou 3 voies, régulateurs"
+   ],
+   "note": "page codée ; à essayer sur une affaire"
+  },
+  {
+   "id": "de",
+   "x": 80.0,
+   "y": 580.0,
+   "l": 240.0,
+   "h": 80.0,
+   "etat": "fait",
+   "titre": "Débits",
+   "texte": [
+    "somme des émetteurs, sans simultanéité ; eau ou eau glycolée"
+   ],
+   "note": "vérifié dans l'app le 2026-11-29"
+  },
+  {
+   "id": "di",
+   "x": 380.0,
+   "y": 580.0,
+   "l": 240.0,
+   "h": 80.0,
+   "etat": "fait",
+   "titre": "Diamètres",
+   "texte": [
+    "vers 10 mmCE/m, 15 au plus ; vitesses mini et contre le bruit"
+   ],
+   "note": "vérifié ; acier du NF DTU 61.1 P7"
+  },
+  {
+   "id": "pc",
+   "x": 680.0,
+   "y": 580.0,
+   "l": 240.0,
+   "h": 80.0,
+   "etat": "fait",
+   "titre": "Pertes de charge",
+   "texte": [
+    "Colebrook aller et retour, forfait 0,3 ou coefficients, organes par Kv"
+   ],
+   "note": "vérifié ; rugosité par matériau (Caleffi)"
+  },
+  {
+   "id": "po",
+   "x": 980.0,
+   "y": 580.0,
+   "l": 240.0,
+   "h": 80.0,
+   "etat": "fait",
+   "titre": "Pompe de chaque circuit",
+   "texte": [
+    "circuit le plus défavorisé, HMT, point nominal"
+   ],
+   "note": "vérifié dans l'app le 2026-11-29"
+  },
+  {
+   "id": "eq",
+   "x": 1280.0,
+   "y": 580.0,
+   "l": 240.0,
+   "h": 80.0,
+   "etat": "en_cours",
+   "titre": "Équilibrage, débit variable",
+   "texte": [
+    "Kv des vannes, autorité 0,33 à 0,5, régulateurs"
+   ],
+   "note": "préréglage vérifié ; vannes 2 voies à essayer"
+  },
+  {
+   "id": "cf",
+   "x": 80.0,
+   "y": 700.0,
+   "l": 240.0,
+   "h": 80.0,
+   "etat": "en_cours",
+   "titre": "Un tracé, deux régimes",
+   "texte": [
+    "réversible : plus grand diamètre ; 4 tubes : un réseau par régime"
+   ],
+   "note": "réversible vérifié ; 4 tubes à essayer"
+  },
+  {
+   "id": "va",
+   "x": 980.0,
+   "y": 700.0,
+   "l": 240.0,
+   "h": 80.0,
+   "etat": "fait",
+   "titre": "Vase d'expansion",
+   "texte": [
+    "volume du réseau, pressions, soupape"
+   ],
+   "note": "vérifié ; NF EN 12828+A1, annexe D"
+  },
+  {
+   "id": "al",
+   "x": 1280.0,
+   "y": 700.0,
+   "l": 240.0,
+   "h": 80.0,
+   "etat": "fait",
+   "titre": "Alertes citées",
+   "texte": [
+    "vitesse, pied de colonne, pression des organes, 105 °C"
+   ],
+   "note": "vérifié dans l'app le 2026-11-29"
+  },
+  {
+   "id": "hub",
+   "x": 80.0,
+   "y": 900.0,
+   "l": 240.0,
+   "h": 80.0,
+   "etat": "hors_app",
+   "titre": "Hub B27",
+   "texte": [
+    "carte en catégorie Chauffage, à la publication"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ia",
+   "x": 380.0,
+   "y": 900.0,
+   "l": 300.0,
+   "h": 80.0,
+   "etat": "fait",
+   "titre": "Pilotage par une IA",
+   "texte": [
+    "convention b27-outil 1, outils chauffage_"
+   ],
+   "note": "window.B27 vérifié ; WebMCP simulé ; MCP testé"
+  },
+  {
+   "id": "res",
+   "x": 980.0,
+   "y": 900.0,
+   "l": 240.0,
+   "h": 80.0,
+   "etat": "fait",
+   "titre": "Résultats",
+   "texte": [
+    "tableau par tronçon, grille d'équilibrage, chaud et froid"
+   ],
+   "note": "vérifié dans l'app le 2026-11-29"
+  },
+  {
+   "id": "note",
+   "x": 1280.0,
+   "y": 900.0,
+   "l": 240.0,
+   "h": 80.0,
+   "etat": "en_cours",
+   "titre": "Note de calcul",
+   "texte": [
+    "charte B27, synoptique, sources citées"
+   ],
+   "note": "codée ; à relire par Marius"
+  },
+  {
+   "id": "lt",
+   "x": 70.0,
+   "y": 1140.0,
+   "l": 240.0,
+   "h": 80.0,
+   "etat": "de_cote",
+   "titre": "Local technique (v2)",
+   "texte": [
+    "onglet en tableau : primaire, bouteille, tampon, by-pass"
+   ],
+   "note": ""
+  },
+  {
+   "id": "im",
+   "x": 350.0,
+   "y": 1140.0,
+   "l": 240.0,
+   "h": 80.0,
+   "etat": "de_cote",
+   "titre": "Import des puissances",
+   "texte": [
+    "résultats Pléiades ou Sélectionneur de radiateurs"
+   ],
+   "note": ""
+  },
+  {
+   "id": "cp",
+   "x": 630.0,
+   "y": 1140.0,
+   "l": 240.0,
+   "h": 80.0,
+   "etat": "de_cote",
+   "titre": "Charge partielle, isolation",
+   "texte": [
+    "débits réduits, anticondensation, pertes thermiques"
+   ],
+   "note": ""
+  }
+ ],
+ "textes": [
+  {
+   "id": "q1",
+   "x": 955.0,
+   "y": 1125.0,
+   "l": 800.0,
+   "h": 150.0,
+   "italique": false,
+   "lignes": [
+    "1. Distribution en v1, du départ de circuit aux émetteurs ; local technique en v2.",
+    "2. Diamètres : au plus près de 10 mmCE/m, 15 au plus ; alerte sous 0,2 m/s et au-delà des vitesses contre le bruit.",
+    "3. Saisie par émetteurs et par groupes (logement, zone, nombre identique).",
+    "4. Un tracé, deux régimes : réversible 2 tubes et 4 tubes sur le même tracé.",
+    "5. Débit variable au régime nominal : autorité, Kvs, régulateurs, vannes indépendantes.",
+    "6. Hub : \"Dimensionnement des réseaux de chauffage et d'eau glacée\", catégorie Chauffage.",
+    "7. Les puissances viennent de Pléiades ou du choix des émetteurs, pas de l'outil.",
+    "8. Rugosité par matériau (guide Caleffi 2006, § 2.4), borne haute de la classe.",
+    "9 à 11. Guide RAGE 2015 : vers 10 mmCE/m, vitesses contre le bruit en alerte, cuivre gardé à 0,007 mm."
+   ]
+  }
+ ],
+ "liens": [
+  {
+   "de": "pr",
+   "vers": "ci",
+   "libelle": "",
+   "pointille": false,
+   "points": []
+  },
+  {
+   "de": "ci",
+   "vers": "sy",
+   "libelle": "",
+   "pointille": false,
+   "points": []
+  },
+  {
+   "de": "pu",
+   "vers": "em",
+   "libelle": "",
+   "pointille": false,
+   "points": []
+  },
+  {
+   "de": "em",
+   "vers": "sy",
+   "libelle": "",
+   "pointille": false,
+   "points": [
+    [
+     800.0,
+     310.0
+    ]
+   ]
+  },
+  {
+   "de": "tr",
+   "vers": "sy",
+   "libelle": "",
+   "pointille": false,
+   "points": []
+  },
+  {
+   "de": "og",
+   "vers": "sy",
+   "libelle": "",
+   "pointille": false,
+   "points": [
+    [
+     1400.0,
+     310.0
+    ]
+   ]
+  },
+  {
+   "de": "sy",
+   "vers": "de",
+   "libelle": "réseau saisi",
+   "pointille": false,
+   "points": [
+    [
+     950.0,
+     535.0
+    ],
+    [
+     200.0,
+     535.0
+    ]
+   ]
+  },
+  {
+   "de": "de",
+   "vers": "di",
+   "libelle": "",
+   "pointille": false,
+   "points": []
+  },
+  {
+   "de": "di",
+   "vers": "pc",
+   "libelle": "",
+   "pointille": false,
+   "points": []
+  },
+  {
+   "de": "pc",
+   "vers": "po",
+   "libelle": "",
+   "pointille": false,
+   "points": []
+  },
+  {
+   "de": "po",
+   "vers": "eq",
+   "libelle": "",
+   "pointille": false,
+   "points": []
+  },
+  {
+   "de": "cf",
+   "vers": "di",
+   "libelle": "",
+   "pointille": false,
+   "points": [
+    [
+     500.0,
+     740.0
+    ]
+   ]
+  },
+  {
+   "de": "po",
+   "vers": "va",
+   "libelle": "",
+   "pointille": false,
+   "points": []
+  },
+  {
+   "de": "eq",
+   "vers": "al",
+   "libelle": "",
+   "pointille": false,
+   "points": []
+  },
+  {
+   "de": "va",
+   "vers": "res",
+   "libelle": "",
+   "pointille": false,
+   "points": []
+  },
+  {
+   "de": "al",
+   "vers": "note",
+   "libelle": "",
+   "pointille": false,
+   "points": []
+  },
+  {
+   "de": "res",
+   "vers": "note",
+   "libelle": "",
+   "pointille": false,
+   "points": []
+  },
+  {
+   "de": "ia",
+   "vers": "note",
+   "libelle": "",
+   "pointille": false,
+   "points": [
+    [
+     530.0,
+     1015.0
+    ],
+    [
+     1400.0,
+     1015.0
+    ]
+   ]
+  }
+ ]
+}

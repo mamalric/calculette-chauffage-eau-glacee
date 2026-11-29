@@ -1,0 +1,56 @@
+# Calculette Chauffage et eau glacée (outils B27)
+
+> Dimensionnement des réseaux hydrauliques fermés bitubes de chauffage et d'eau glacée, du départ de chaque circuit aux émetteurs, en arborescence et au débit nominal : débits, diamètres, pertes de charge aller et retour, HMT de chaque pompe, réglages d'équilibrage, vannes 2 voies, deux régimes sur un même tracé (réversible 2 tubes, 4 tubes) et vase d'expansion. Un agent peut calculer, contrôler et produire la note de calcul : mêmes outils dans la page (window.B27 et WebMCP), en Node et par un serveur MCP local.
+
+Base URL: https://mamalric.github.io/calculette-chauffage-eau-glacee/ (adresse prévue à la publication)
+
+Outil d'aide au dimensionnement à usage professionnel : il ne remplace pas le jugement de l'ingénieur, qui vérifie les hypothèses et signe la note. Hors de l'outil : réseaux maillés, monotubes, au-delà de 105 °C (domaine de la NF EN 12828+A1), simulation à charge partielle, local technique (bouteille, tampon), isolation. Rien n'est envoyé à un serveur : le calcul tourne dans le navigateur ou dans Node.
+
+## Trois façons de piloter
+
+1. Agent qui pilote un navigateur : ouvrir `index.html`, puis en JavaScript `B27.outils()` pour la liste et `await B27.appeler(nom, entree)` pour lancer un outil. Raccourcis : `B27.catalogue()`, `B27.exemple()`, `B27.calculer(reseau)`, `B27.charger(reseau)`, `B27.lire()`, `B27.restaurer()`, `B27.note({ sortie: "ouvrir" })`. Dans un navigateur qui propose WebMCP, les mêmes outils sont déclarés par `document.modelContext.registerTool`.
+2. Agent qui exécute du code : télécharger `src/api_ia.js`, `src/pilotage_ia.js` et `src/hydraulique.js` dans un même dossier, puis `node -e "const IA = require('./api_ia.js'); console.log(JSON.stringify(IA.calculer(IA.exemple()).resume, null, 1))"`. Fonctions : `IA.catalogue()`, `IA.exemple()`, `IA.calculer(reseau)`, qui rend `{ reseau, resultat, resume }` : le réseau complété, le résultat brut du moteur et le résumé, seul à lire.
+3. Serveur MCP local (transport stdio, MCP 2026-07-28 et 2025-11-25) : `claude mcp add chauffage-eau-glacee -- node <dossier>/src/mcp_serveur.js`.
+
+## Outils
+
+- `chauffage_eau_glacee_catalogue` : modes de circuit, régimes et critères par défaut, matériaux et séries de tubes (diamètres, source, rugosité), émetteurs, organes terminaux et de tronçon, coefficients des accidents, vitesses limites contre le bruit.
+- `chauffage_eau_glacee_exemple` : un réseau complet au bon format, à recopier.
+- `chauffage_eau_glacee_calculer { reseau }` : débits, diamètres, pertes de charge, pompes, réglages, vase.
+- Dans la page seulement : `chauffage_eau_glacee_lire`, `chauffage_eau_glacee_charger { reseau }`, `chauffage_eau_glacee_restaurer`, `chauffage_eau_glacee_note { affaire, sortie }`.
+
+Chaque calcul rend un résumé : `conforme`, `verdict`, `circuits` (par régime : `q_m3h`, `q_pompe_m3h`, `hmt_kpa`, `hmt_mce`, terminal le plus défavorisé), `troncons` (par régime : `q_lh`, `tube`, `di_mm`, `v_ms`, `v_limite_bruit_ms`, `j_mmce_m`, `dp_lin_kpa`, `dp_sing_kpa`, `dp_organes_kpa`, `dp_kpa`), `terminaux` (débit, pression disponible, excès, `kv_prereglage`), `equilibrage` (`kv_reglage` des vannes), `regulateurs` (`consigne_kpa`), `vannes_2_voies` (`kvs`, `autorite`), `vases` (`vn_l`, `pini_bar`...), `alertes` qui citent le texte, `hypotheses`, `erreurs` et `completions` (valeurs prises par défaut ou à confirmer).
+
+## Format des réseaux
+
+Le schéma JSON complet de chaque champ est dans `b27-outil.json` (outil `chauffage_eau_glacee_calculer`). C'est le format du bouton Enregistrer de la page.
+
+- Réseau en arbre par circuit : `noeuds` (`id`, `type` : `source` pour un départ de circuit avec sa pompe, `noeud` pour un piquage ou un pied de colonne, `groupe` pour un émetteur avec `seul: true` ou un groupe d'émetteurs identiques avec `nombre`) et `troncons` (`de` côté pompe, `vers` côté émetteur, `longueur` en m donnée une fois : l'aller et le retour sont comptés). Chaque nœud a un seul tronçon qui y arrive par `vers`. Les coordonnées `x`, `y` sont facultatives.
+- Niveaux : `parametres.etages` du bas vers le haut ; `etage` d'un nœud est l'indice de son niveau.
+- Départ de circuit : `mode` `chauffage`, `eauglacee`, `reversible` ou `4tubes` ; `foisonnement` facultatif (débit de la pompe seulement).
+- Émetteur ou groupe : `puissance` en W `{ chaud, froid }` (ou `debit` en l/h), `dpEmetteur` (émetteur) ou `dpAntenne` (groupe) en kPa, `volume` en l, `organe` terminal `{ type: aucun | rt | rta | picv | v2v | v3v, kvMax, dpMin, dpMax, kvs }`.
+- Tronçon : `materiau` (sinon `parametres.materiau`), `diForce` (diamètre intérieur imposé, en mm), `zeta` (somme des coefficients, sinon forfait), `sousSol`, `organes` (`equilibrage` avec `kvs`, `regulateurDp` avec `dpOuvert` et `plage`, `kv` avec `kv` ou `dp` et `qRef`).
+- Critères : `parametres.jCible` et `jMax` en Pa/m (98,1 et 147,15 par défaut, soit 10 et 15 mmCE/m), `vMin`, `fcomp`, `rugosite`, `regimes`, `fluide`, `vase`.
+
+## Déroulé type
+
+1. Lire `chauffage_eau_glacee_catalogue` et `chauffage_eau_glacee_exemple`.
+2. Décrire le réseau : départs de circuit et leur mode, nœuds, émetteurs et groupes avec leur puissance et leur perte de charge, tronçons avec leur longueur et leurs organes, niveaux.
+3. `chauffage_eau_glacee_calculer`, corriger les erreurs, rapporter le verdict, les alertes et les completions à l'utilisateur.
+4. Note de calcul : dans la page, `chauffage_eau_glacee_charger` puis `chauffage_eau_glacee_note`. L'indice de la note ne change qu'à une nouvelle diffusion.
+
+## Règles pour l'agent
+
+- Ne jamais rendre un débit, un diamètre ou une HMT sans le verdict, les alertes et les valeurs prises par défaut.
+- Les puissances viennent des déperditions et des apports (Pléiades) ou du choix des émetteurs ; les pertes de charge des émetteurs et les Kv des organes viennent des fiches des fabricants : ne pas les inventer, les demander à l'utilisateur.
+- Les critères (perte linéique visée et maximale, vitesse maximale imposée, foisonnement, rugosité imposée) sont des choix de l'ingénieur : les lui faire confirmer.
+- `charger` remplace le réseau saisi par l'utilisateur dans la page ; `restaurer` le remet.
+
+## Documents
+
+- [Description des outils](b27-outil.json): noms, rôles et schémas JSON des entrées, page, moteurs, serveur MCP
+- [Calculette](index.html): saisie sur synoptique, résultats, note de calcul
+- [Module des outils](src/api_ia.js): schémas, passage au moteur, calcul et résumé, page et Node
+- [Moteur hydraulique](src/hydraulique.js): valeurs relevées dans les textes, source rappelée sur chacune
+- [Serveur MCP](src/mcp_serveur.js): stdio, sans dépendance
+- [Partie commune](src/pilotage_ia.js): window.B27, WebMCP et serveur MCP, communs aux outils B27

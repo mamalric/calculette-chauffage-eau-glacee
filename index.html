@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dimensionnement des réseaux de chauffage et d'eau glacée</title>
+<meta name="description" content="Réseaux hydrauliques fermés de chauffage et d'eau glacée saisis sur un synoptique : débits, diamètres, pertes de charge, pompe de chaque circuit, équilibrage, vase d'expansion et note de calcul.">
+<link rel="icon" type="image/svg+xml" href="favicon.svg?v=1">
+<meta name="theme-color" content="#7da32f">
+<link rel="alternate" type="text/markdown" href="llms.txt" title="Pilotage par une IA">
+<link rel="describedby" type="application/json" href="b27-outil.json">
+<link rel="stylesheet" href="src/style.css?v=1">
+<script>try{var t=localStorage.getItem('calculette_ch_theme');document.documentElement.dataset.theme=t||'light';}catch(e){}</script>
+</head>
+<body>
+
+<header>
+  <span class="logo" data-ico="tuyau" data-ico-taille="20"></span>
+  <div class="titre">
+    <h1>Dimensionnement des réseaux de chauffage et d'eau glacée</h1>
+    <span class="sub">Réseaux fermés bitubes, du départ de circuit aux émetteurs : NF EN 12828+A1, guides COSTIC (2018) et RAGE (2015)</span>
+  </div>
+  <span class="espace"></span>
+  <div class="actions noprint">
+    <button type="button" class="btn sec" id="bOuvrir" data-ico="ouvrir" title="Ouvrir un réseau enregistré (.json)">Ouvrir</button>
+    <button type="button" class="btn sec" id="bEnregistrer" data-ico="telecharger" title="Enregistrer le réseau dans un fichier .json">Enregistrer</button>
+    <button type="button" class="btn sec" id="btnSynthese" data-ico="copier" title="Synthèse en texte, à coller dans un mail ou une note">Synthèse</button>
+    <button type="button" class="btn sec" id="bNote" data-ico="imprimante" title="Ouvrir la note de calcul à la charte B27, à enregistrer en PDF">Note de calcul</button>
+    <input type="file" id="fichier" accept=".json,application/json" hidden>
+    <button type="button" class="bouton-icone" id="btnTheme" aria-label="Changer de thème"></button>
+    <button type="button" class="bouton-icone" id="btnApropos" data-ico="engrenage" aria-label="À propos et sources" title="À propos de l'outil"></button>
+  </div>
+  <nav class="onglets noprint" role="tablist" aria-label="Parties du calcul">
+    <button type="button" role="tab" id="tab-projet" data-onglet="projet" aria-controls="onglet-projet" data-ico="dossier">Projet et hypothèses</button>
+    <button type="button" role="tab" id="tab-reseau" data-onglet="reseau" aria-controls="onglet-reseau" data-ico="reseau">Synoptique</button>
+    <button type="button" role="tab" id="tab-resultats" data-onglet="resultats" aria-controls="onglet-resultats" data-ico="tableau">Résultats</button>
+    <span class="espace"></span>
+    <div class="resume" id="resume" aria-live="polite"></div>
+  </nav>
+</header>
+
+<div id="popAide" popover="auto" role="tooltip"></div>
+
+<dialog id="dlgApropos" class="modale noprint" aria-labelledby="dlgAproposTitre">
+  <div class="modale-tete">
+    <h2 id="dlgAproposTitre" data-ico="engrenage" data-ico-taille="15">À propos de l'outil</h2>
+    <span class="espace"></span>
+    <button type="button" class="bouton-icone" id="btnAproposFermer" data-ico="fermer" aria-label="Fermer"></button>
+  </div>
+  <div class="modale-corps" id="aproposCorps"></div>
+</dialog>
+
+<dialog id="dlgSynthese" class="modale noprint" aria-labelledby="dlgSyntheseTitre">
+  <div class="modale-tete">
+    <h2 id="dlgSyntheseTitre" data-ico="copier" data-ico-taille="15">Synthèse du calcul</h2>
+    <span class="espace"></span>
+    <button type="button" class="btn petit" id="btnCopier" data-ico="copier">Copier</button>
+    <button type="button" class="bouton-icone" id="btnSyntheseFermer" data-ico="fermer" aria-label="Fermer"></button>
+  </div>
+  <div class="modale-corps">
+    <textarea class="synthese" id="txtSynthese" readonly aria-label="Synthèse du calcul"></textarea>
+    <p class="hint">Texte brut, à coller dans un mail ou une note. Les valeurs suivent les saisies en cours.</p>
+  </div>
+</dialog>
+
+<main class="wrap">
+
+  <!-- ===================== Projet et hypothèses ===================== -->
+  <section class="onglet" id="onglet-projet" data-onglet="projet" role="tabpanel" aria-labelledby="tab-projet">
+    <div class="grille">
+      <div>
+        <div class="panel">
+          <h2 data-ico="dossier">Projet<span class="droite"><button type="button" class="btn sec petit" id="bExemple" data-ico="ampoule" title="Charger un petit réseau de radiateurs d'exemple">Exemple</button><button type="button" class="btn sec petit" id="bNouveau" data-ico="nouveau">Nouveau</button></span></h2>
+          <div class="body" id="formAffaire"></div>
+        </div>
+        <div class="panel">
+          <h2 data-ico="imprimante">Cartouche de la note de calcul</h2>
+          <div class="body">
+            <div id="formNote"></div>
+            <p class="hint">La note s'ouvre dans un nouvel onglet, à la charte B27 : page de garde, suivi des révisions, sommaire, synoptique et résultats. Ctrl + P pour l'enregistrer en PDF.</p>
+          </div>
+        </div>
+        <div class="panel">
+          <h2 data-ico="couches">Niveaux<span class="droite"><button type="button" class="btn sec petit" id="bAjoutEtage" data-ico="plus">Niveau</button><button type="button" class="btn sec petit" id="bRetireEtage" data-ico="moins">Niveau</button></span></h2>
+          <div class="body">
+            <table class="etages"><thead><tr><th>Niveau</th><th>Altitude (m)</th></tr></thead><tbody id="listeEtages"></tbody></table>
+            <p class="hint">Altitude du plancher. Un élément posé dans une bande du synoptique prend ce niveau.</p>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="panel">
+          <h2 data-ico="reglages">Régimes et fluide</h2>
+          <div class="body">
+            <div class="grid2">
+              <div class="fld"><label for="rChD" data-aide="regime">Départ chaud</label><div class="ligne"><input id="rChD" type="number" step="1"><span class="unite">°C</span></div></div>
+              <div class="fld"><label for="rChR">Retour chaud</label><div class="ligne"><input id="rChR" type="number" step="1"><span class="unite">°C</span></div></div>
+              <div class="fld"><label for="rFrD" data-aide="regime">Départ eau glacée</label><div class="ligne"><input id="rFrD" type="number" step="1"><span class="unite">°C</span></div></div>
+              <div class="fld"><label for="rFrR">Retour eau glacée</label><div class="ligne"><input id="rFrR" type="number" step="1"><span class="unite">°C</span></div></div>
+              <div class="fld pleine"><label for="pFluide" data-aide="fluide">Fluide</label>
+                <select id="pFluide"><option value="eau">Eau (propriétés selon la température, NIST)</option><option value="autre">Eau glycolée ou autre fluide (fiche du fabricant)</option></select></div>
+            </div>
+            <div class="grid3" id="blocFluide" hidden>
+              <div class="fld"><label for="fRho">Masse volumique</label><div class="ligne"><input id="fRho" type="number" step="1"><span class="unite">kg/m³</span></div></div>
+              <div class="fld"><label for="fCp">Capacité thermique</label><div class="ligne"><input id="fCp" type="number" step="0.01"><span class="unite">kJ/(kg.K)</span></div></div>
+              <div class="fld"><label for="fNu">Viscosité cinématique</label><div class="ligne"><input id="fNu" type="number" step="0.01"><span class="unite">mm²/s</span></div></div>
+              <div class="fld"><label for="fRhoMin" data-aide="dilatation">Masse vol. à la T maxi</label><div class="ligne"><input id="fRhoMin" type="number" step="0.1"><span class="unite">kg/m³</span></div></div>
+              <div class="fld"><label for="fRhoMax">Masse vol. à la T mini</label><div class="ligne"><input id="fRhoMax" type="number" step="0.1"><span class="unite">kg/m³</span></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="panel">
+          <h2 data-ico="jauge">Critères de dimensionnement</h2>
+          <div class="body">
+            <div class="grid3">
+              <div class="fld"><label for="pCible" data-aide="cible">Perte linéique visée</label><div class="ligne"><input id="pCible" type="number" step="1" min="0"><span class="unite">mmCE/m</span></div></div>
+              <div class="fld"><label for="pMax" data-aide="cible">Perte linéique maxi</label><div class="ligne"><input id="pMax" type="number" step="1" min="1"><span class="unite">mmCE/m</span></div></div>
+              <div class="fld"><label for="pVmin" data-aide="vmin">Vitesse mini</label><div class="ligne"><input id="pVmin" type="number" step="0.05" min="0"><span class="unite">m/s</span></div></div>
+              <div class="fld"><label for="pFcomp" data-aide="fcomp">Forfait singulier</label><div class="ligne"><input id="pFcomp" type="number" step="0.05" min="0"><span class="unite">x lin.</span></div></div>
+              <div class="fld"><label for="pRug" data-aide="rugosite">Rugosité imposée</label><div class="ligne"><input id="pRug" type="number" step="0.01" min="0" placeholder="par matériau"><span class="unite">mm</span></div></div>
+            </div>
+            <hr class="sep">
+            <div class="fld pleine"><span class="intitule">Matériau par défaut</span><div class="mat-grille large" id="pMateriau" role="group" aria-label="Matériau par défaut"></div></div>
+          </div>
+        </div>
+        <div class="panel">
+          <h2 data-ico="jauge">Vase d'expansion</h2>
+          <div class="body">
+            <div class="grid3">
+              <div class="fld"><label for="vPsv" data-aide="soupape">Tarage de la soupape</label><div class="ligne"><input id="vPsv" type="number" step="0.5" min="0" placeholder="3"><span class="unite">bar</span></div></div>
+              <div class="fld"><label for="vAutres" data-aide="volautres">Volume des générateurs et ballons</label><div class="ligne"><input id="vAutres" type="number" step="10" min="0" placeholder="0"><span class="unite">l</span></div></div>
+              <div class="fld"><label for="vAlt" data-aide="altvase">Altitude du vase</label><div class="ligne"><input id="vAlt" type="number" step="0.5" placeholder="pied du circuit"><span class="unite">m</span></div></div>
+            </div>
+            <p class="hint">Mêmes données pour chaque système (chaud, eau glacée ou réversible) ; vase à membrane, NF EN 12828+A1, annexe D.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== Synoptique ===================== -->
+  <section class="onglet" id="onglet-reseau" data-onglet="reseau" role="tabpanel" aria-labelledby="tab-reseau" hidden>
+    <div class="grille synoptique">
+      <div>
+        <div class="panel">
+          <h2 data-ico="reseau">Synoptique du réseau<span class="droite"><label class="vue-bat" id="vueRegime" hidden>Régime <select id="choixRegime" aria-label="Régime affiché"><option value="chaud">Chaud</option><option value="froid">Eau glacée</option></select></label><button type="button" class="btn sec petit" id="bCadrer" data-ico="cadrer" title="Voir tout le réseau">Cadrer</button></span></h2>
+          <div class="body">
+            <div class="outils">
+              <div class="segments" role="group" aria-label="Outil">
+                <button type="button" data-outil="selection" aria-pressed="true" title="Sélectionner, déplacer un nœud avec ce qu'il alimente (touche Échap)">Sélection</button>
+                <button type="button" data-outil="tracer" title="Tracer des traits droits, horizontaux ou verticaux, de nœud en nœud">Tracer</button>
+              </div>
+              <button type="button" class="btn sec petit" data-action="inserer" data-ico="plus" title="Pose un nœud au milieu du tronçon sélectionné">Nœud sur le tronçon</button>
+              <button type="button" class="btn sec petit" data-action="seul" data-ico="plus" title="Transforme le nœud en bout de ligne sélectionné en émetteur : radiateur, ventilo-convecteur, batterie">Émetteur</button>
+              <button type="button" class="btn sec petit" data-action="groupe" data-ico="plus" title="Transforme le nœud en bout de ligne sélectionné en groupe d'émetteurs : logement, zone"><span class="lib">Groupe</span></button>
+              <button type="button" class="btn sec petit" data-action="compteur" data-ico="plus" title="Ajoute un départ de circuit, avec sa pompe">Circuit</button>
+              <label class="affichage">Couleurs <select id="affichage" aria-label="Couleurs du synoptique">
+                <option value="critique">Circuit défavorisé</option><option value="materiau">Matériau</option><option value="diametre">Diamètre</option><option value="vitesse">Vitesse</option><option value="perte">Perte linéique</option>
+              </select></label>
+              <span class="aide" id="aideMode"></span>
+            </div>
+            <svg id="synoptique" aria-label="Synoptique du réseau bitube"></svg>
+            <div class="legende-syn" id="legendeSyn"></div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="panel">
+          <h2 data-ico="curseur">Sélection</h2>
+          <div class="body" id="panneau"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== Résultats ===================== -->
+  <section class="onglet" id="onglet-resultats" data-onglet="resultats" role="tabpanel" aria-labelledby="tab-resultats" hidden>
+    <div class="panel">
+      <h2 data-ico="succes">Synthèse</h2>
+      <div class="body">
+        <div class="chiffres" id="chiffres"></div>
+        <ul class="alertes" id="alertes"></ul>
+        <div class="tableau"><table class="res" id="tabCircuits"></table></div>
+      </div>
+    </div>
+    <div id="parRegime"></div>
+    <div class="panel">
+      <h2 data-ico="jauge">Vase d'expansion</h2>
+      <div class="body"><div class="tableau"><table class="res" id="tabVases"></table></div></div>
+    </div>
+    <div class="panel">
+      <h2 data-ico="info">Hypothèses et données à compléter</h2>
+      <div class="body"><ul class="hyp" id="hypotheses"></ul></div>
+    </div>
+  </section>
+</main>
+
+<footer class="pied">
+  <div>Outil d'aide au dimensionnement à usage professionnel, qui ne remplace pas le jugement de l'ingénieur. Réseaux fermés bitubes de chauffage (jusqu'à 105 °C, NF EN 12828+A1) et d'eau glacée, en arborescence, au débit nominal. Méthode et sources : rouage en haut à droite.</div>
+  <div class="noprint">Tout le calcul se fait dans le navigateur : rien n'est envoyé ni conservé ailleurs, hormis le dernier réseau et le choix du thème, gardés dans ce navigateur.</div>
+  <div class="noprint">Pilotable par une IA (calcul, contrôle et note) : <a href="llms.txt">llms.txt</a>.</div>
+</footer>
+
+<script src="src/charte.js?v=1"></script>
+<script src="src/hydraulique.js?v=1"></script>
+<script src="src/pilotage_ia.js?v=1"></script>
+<script src="src/api_ia.js?v=1"></script>
+<script src="src/materiaux_svg.js?v=1"></script>
+<script src="src/synoptique.js?v=1"></script>
+<script src="src/charte_b27.js?v=1"></script>
+<script src="src/note_b27.js?v=1"></script>
+<script src="src/page.js?v=1"></script>
+</body>
+</html>

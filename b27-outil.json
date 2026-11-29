@@ -1,0 +1,1025 @@
+{
+ "convention": "b27-outil 1",
+ "id": "calculette-chauffage-eau-glacee",
+ "nom": "Calculette Chauffage et eau glacée",
+ "version": "1",
+ "url": "https://mamalric.github.io/calculette-chauffage-eau-glacee/",
+ "description": "Dimensionnement des réseaux hydrauliques fermés bitubes de chauffage et d'eau glacée, du départ de chaque circuit aux émetteurs, en arborescence et au débit nominal : débits (NF DTU 65.16 P1-1, § 6.1.5.1), diamètres au plus près de 10 mmCE/m sans dépasser 15 (guide RAGE Circuits hydrauliques 2015, § 4.2 ; guide COSTIC 2018), pertes de charge par Colebrook aller et retour, hauteur manométrique de chaque pompe, réglages d'équilibrage, vannes 2 voies, deux régimes sur un même tracé (réversible 2 tubes, 4 tubes) et vase d'expansion (NF EN 12828+A1, annexe D).",
+ "avertissement": "Outil d'aide au dimensionnement à usage professionnel : il ne remplace pas le jugement de l'ingénieur, qui vérifie les hypothèses et signe la note. Hors de l'outil : réseaux maillés, monotubes, au-delà de 105 °C, simulation à charge partielle, local technique (bouteille, tampon), isolation.",
+ "pages": [
+  {
+   "url": "https://mamalric.github.io/calculette-chauffage-eau-glacee/index.html",
+   "titre": "Dimensionnement des réseaux de chauffage et d'eau glacée",
+   "api": "window.B27",
+   "webmcp": true
+  }
+ ],
+ "moteurs": [
+  {
+   "fichier": "src/api_ia.js",
+   "global": "B27_IA",
+   "node": "require('./src/api_ia.js')",
+   "role": "outils, schémas, passage au moteur, calcul et résumé"
+  },
+  {
+   "fichier": "src/pilotage_ia.js",
+   "global": "PILOTAGE_IA",
+   "node": "require('./src/pilotage_ia.js')",
+   "role": "partie commune du pilotage par une IA des outils B27 (window.B27, WebMCP, serveur MCP)"
+  },
+  {
+   "fichier": "src/hydraulique.js",
+   "global": "HYDRAULIQUE",
+   "node": "require('./src/hydraulique.js')",
+   "role": "moteur hydraulique : débits, diamètres, pertes de charge, pompes, équilibrage, vase"
+  }
+ ],
+ "mcp": {
+  "transport": "stdio",
+  "commande": "node src/mcp_serveur.js",
+  "versions": [
+   "2026-07-28",
+   "2025-11-25"
+  ]
+ },
+ "outils": [
+  {
+   "name": "chauffage_eau_glacee_catalogue",
+   "title": "Catalogue des matériaux, organes et critères",
+   "description": "Rend les modes de circuit, les régimes et critères par défaut, les matériaux avec leurs séries de tubes (diamètres intérieurs et extérieurs, source, rugosité), les émetteurs, les organes terminaux et de tronçon et leurs champs, les coefficients des accidents (guide COSTIC 2018, p. 86) et les vitesses limites contre le bruit. À lire avant de saisir un réseau.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+   },
+   "lieu": "partout",
+   "annotations": {
+    "readOnlyHint": true,
+    "idempotentHint": true,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "chauffage_eau_glacee_exemple",
+   "title": "Exemple de réseau",
+   "description": "Rend un réseau complet (radiateurs d'un petit collectif R+3 : un circuit, une colonne avec sa vanne de pied, deux groupes de logements par niveau) au format attendu par chauffage_eau_glacee_calculer : modèle à recopier.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+   },
+   "lieu": "partout",
+   "annotations": {
+    "readOnlyHint": true,
+    "idempotentHint": true,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "chauffage_eau_glacee_calculer",
+   "title": "Calculer un réseau de chauffage ou d'eau glacée",
+   "description": "Dimensionne un réseau bitube de chauffage ou d'eau glacée au débit nominal : débits des émetteurs, diamètres (au plus près de 10 mmCE/m sans dépasser 15), pertes de charge aller et retour, HMT de chaque pompe et terminal le plus défavorisé, réglages des organes d'équilibrage et préréglages, Kvs et autorité des vannes 2 voies, deux régimes sur un même tracé, vase d'expansion. Rend conforme, verdict, alertes citées, hypothèses et valeurs prises par défaut. Ne modifie rien.",
+   "inputSchema": {
+    "type": "object",
+    "required": [
+     "reseau"
+    ],
+    "properties": {
+     "reseau": {
+      "type": "object",
+      "description": "Réseau bitube en arbre, de chaque départ de circuit (type source, avec sa pompe) jusqu'aux émetteurs (type groupe), par des nœuds (type noeud). Un tronçon va de son nœud \"de\" (côté pompe) à son nœud \"vers\" (côté émetteur) ; il porte l'aller et le retour, sa longueur se donne une fois. Les coordonnées x et y sont facultatives : la page dispose le synoptique elle-même.",
+      "required": [
+       "noeuds",
+       "troncons"
+      ],
+      "properties": {
+       "projet": {
+        "type": "string",
+        "description": "Nom de l'affaire."
+       },
+       "parametres": {
+        "type": "object",
+        "description": "Paramètres du projet ; chaque valeur absente prend sa valeur par défaut, listée dans completions.",
+        "properties": {
+         "regimes": {
+          "type": "object",
+          "description": "Régimes de température au débit nominal, en °C : chaud 70/50 et froid 7/12 par défaut.",
+          "properties": {
+           "chaud": {
+            "type": "object",
+            "properties": {
+             "depart": {
+              "type": "number"
+             },
+             "retour": {
+              "type": "number"
+             }
+            }
+           },
+           "froid": {
+            "type": "object",
+            "properties": {
+             "depart": {
+              "type": "number"
+             },
+             "retour": {
+              "type": "number"
+             }
+            }
+           }
+          }
+         },
+         "fluide": {
+          "type": "object",
+          "description": "{ nature: \"eau\" } (propriétés selon la température, tables du NIST) ou { nature: \"autre\", nom, rho (kg/m3), cp (kJ/(kg.K)), nu_mm2s (mm2/s), rhoMin et rhoMax (kg/m3 aux températures haute et basse, pour le vase) } d'après la fiche du fabricant (eau glycolée).",
+          "properties": {
+           "nature": {
+            "type": "string",
+            "enum": [
+             "eau",
+             "autre"
+            ]
+           },
+           "nom": {
+            "type": "string"
+           },
+           "rho": {
+            "type": "number"
+           },
+           "cp": {
+            "type": "number"
+           },
+           "nu_mm2s": {
+            "type": "number"
+           },
+           "rhoMin": {
+            "type": "number"
+           },
+           "rhoMax": {
+            "type": "number"
+           }
+          }
+         },
+         "fluideFroid": {
+          "type": "object",
+          "description": "Fluide du régime froid s'il diffère (même forme que fluide)."
+         },
+         "materiau": {
+          "type": "string",
+          "enum": [
+           "cuivre",
+           "inox",
+           "pvcc63",
+           "pvcc4",
+           "pex",
+           "ppr",
+           "multicouche",
+           "galva",
+           "acier",
+           "acierPression",
+           "acierLeger"
+          ],
+          "default": "acier",
+          "description": "Matériau par défaut des tronçons (voir chauffage_eau_glacee_catalogue : séries de tubes, sources, rugosités)."
+         },
+         "jCible": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Perte de charge linéique visée en Pa/m (98,1 = 10 mmCE/m, guide RAGE 2015, § 4.2) ; 0 : le plus petit tube sous jMax."
+         },
+         "jMax": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Perte de charge linéique maximale en Pa/m (147,15 = 15 mmCE/m, guide RAGE 2015 et guide COSTIC 2018, p. 79)."
+         },
+         "vMin": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Vitesse sous laquelle une alerte est levée, en m/s (0,2, guide COSTIC 2018, p. 79)."
+         },
+         "vMax": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Vitesse maximale imposée en m/s, choix de l'ingénieur (0 ou absent : aucune ; les vitesses limites contre le bruit restent en alerte)."
+         },
+         "fcomp": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Forfait des pertes singulières, en fraction des pertes linéaires (0,3, NF EN 15316-3, formule 21) ; un tronçon qui porte zeta ne l'utilise pas."
+         },
+         "rugosite": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Rugosité en mm imposée à tous les tubes (réseau existant entartré : 0,2 à 1 mm, guide Caleffi 2006, § 2.4) ; absente, celle de chaque matériau."
+         },
+         "autorite": {
+          "type": "number",
+          "description": "Autorité visée des vannes 2 voies dont le Kvs n'est pas donné (0,5, guide COSTIC 2018, p. 78)."
+         },
+         "etages": {
+          "type": "array",
+          "description": "Niveaux du bas vers le haut ; l'indice sert de champ etage aux nœuds.",
+          "items": {
+           "type": "object",
+           "required": [
+            "nom",
+            "altitude"
+           ],
+           "properties": {
+            "nom": {
+             "type": "string"
+            },
+            "altitude": {
+             "type": "number",
+             "description": "Altitude du plancher en m."
+            }
+           }
+          }
+         },
+         "vase": {
+          "type": "object",
+          "description": "Données du vase par système (chaud, froid, reversible) : { psv (bar, tarage de la soupape), volumeAutres (l, générateurs et ballons), altitude (m), tMin, tMax (°C), type (membrane), ecartFermeture (bar) } ; absentes, valeurs par défaut listées dans completions."
+         }
+        }
+       },
+       "noeuds": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "required": [
+          "id",
+          "type"
+         ],
+         "properties": {
+          "id": {
+           "type": "string"
+          },
+          "nom": {
+           "type": "string"
+          },
+          "type": {
+           "type": "string",
+           "enum": [
+            "source",
+            "noeud",
+            "groupe"
+           ],
+           "description": "source : départ de circuit et sa pompe ; noeud : piquage, coude ou pied de colonne ; groupe : émetteur (seul = true) ou groupe d'émetteurs identiques (logement, zone)."
+          },
+          "etage": {
+           "type": "integer",
+           "minimum": 0,
+           "default": 0,
+           "description": "Indice du niveau dans parametres.etages."
+          },
+          "hauteur": {
+           "type": "number",
+           "description": "Hauteur au-dessus du plancher du niveau, en m."
+          },
+          "mode": {
+           "type": "string",
+           "enum": [
+            "chauffage",
+            "eauglacee",
+            "reversible",
+            "4tubes"
+           ],
+           "default": "chauffage",
+           "description": "Départ de circuit : chauffage, eauglacee, reversible (2 tubes, plus grand diamètre des deux régimes) ou 4tubes (deux réseaux sur le même tracé)."
+          },
+          "foisonnement": {
+           "type": "number",
+           "minimum": 0,
+           "maximum": 1,
+           "description": "Départ de circuit : coefficient appliqué au seul débit de la pompe, choix de l'ingénieur (NF EN 12828+A1, § 4.3.1)."
+          },
+          "seul": {
+           "type": "boolean",
+           "default": false,
+           "description": "Groupe : true pour un émetteur seul (radiateur, ventilo-convecteur, batterie), false pour un groupe d'émetteurs."
+          },
+          "genre": {
+           "type": "string",
+           "enum": [
+            "radiateur",
+            "ventilo",
+            "plancher",
+            "batterie",
+            "autre"
+           ],
+           "description": "Émetteur : genre (affichage)."
+          },
+          "nombre": {
+           "type": "integer",
+           "minimum": 1,
+           "default": 1,
+           "description": "Groupe : nombre d'unités identiques desservies à ce point."
+          },
+          "puissance": {
+           "type": [
+            "object",
+            "number"
+           ],
+           "description": "Puissance au régime nominal en W : { chaud, froid } (un nombre vaut pour le seul régime chaud). Pour un groupe, celle d'une unité.",
+           "properties": {
+            "chaud": {
+             "type": "number",
+             "minimum": 0
+            },
+            "froid": {
+             "type": "number",
+             "minimum": 0
+            }
+           }
+          },
+          "debit": {
+           "type": [
+            "object",
+            "number"
+           ],
+           "description": "Débit imposé en l/h ({ chaud, froid }), à la place de la puissance."
+          },
+          "dpEmetteur": {
+           "type": [
+            "object",
+            "number"
+           ],
+           "description": "Émetteur : perte de charge à son débit nominal, en kPa (fiche du fabricant) ; { chaud, froid } si elle diffère."
+          },
+          "dpAntenne": {
+           "type": [
+            "object",
+            "number"
+           ],
+           "description": "Groupe : perte de charge de son point de raccordement à son émetteur le plus défavorisé, émetteur compris, en kPa."
+          },
+          "volume": {
+           "type": "number",
+           "minimum": 0,
+           "description": "Eau contenue dans l'émetteur ou dans une unité du groupe, en l (vase d'expansion)."
+          },
+          "organe": {
+           "type": "object",
+           "description": "Organe terminal : { type, kvMax (rt, m3/h), dpMin et dpMax (rta, picv, kPa), kvs (v2v, v3v, m3/h) }.",
+           "properties": {
+            "type": {
+             "type": "string",
+             "enum": [
+              "aucun",
+              "rt",
+              "rta",
+              "picv",
+              "v2v",
+              "v3v"
+             ],
+             "default": "aucun"
+            },
+            "kvMax": {
+             "type": "number"
+            },
+            "dpMin": {
+             "type": "number"
+            },
+            "dpMax": {
+             "type": "number"
+            },
+            "kvs": {
+             "type": "number"
+            }
+           }
+          },
+          "x": {
+           "type": "number"
+          },
+          "y": {
+           "type": "number"
+          }
+         }
+        }
+       },
+       "troncons": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "required": [
+          "de",
+          "vers",
+          "longueur"
+         ],
+         "properties": {
+          "id": {
+           "type": "string",
+           "description": "Identifiant ; T1, T2... par défaut."
+          },
+          "de": {
+           "type": "string",
+           "description": "Nœud côté pompe."
+          },
+          "vers": {
+           "type": "string",
+           "description": "Nœud côté émetteur."
+          },
+          "longueur": {
+           "type": "number",
+           "minimum": 0,
+           "description": "Longueur du tronçon en m, une fois : l'outil compte l'aller et le retour."
+          },
+          "materiau": {
+           "type": "string",
+           "enum": [
+            "cuivre",
+            "inox",
+            "pvcc63",
+            "pvcc4",
+            "pex",
+            "ppr",
+            "multicouche",
+            "galva",
+            "acier",
+            "acierPression",
+            "acierLeger"
+           ],
+           "description": "Matériau du tronçon ; absent, parametres.materiau."
+          },
+          "diForce": {
+           "type": "number",
+           "description": "Diamètre intérieur imposé en mm (un tube de la série, voir le catalogue) ; absent, choisi par l'outil."
+          },
+          "zeta": {
+           "type": "number",
+           "minimum": 0,
+           "description": "Somme des coefficients des accidents du tronçon, aller et retour confondus (guide COSTIC 2018, p. 86) ; absent, forfait parametres.fcomp."
+          },
+          "sousSol": {
+           "type": "boolean",
+           "description": "Pose en sous-sol (vitesse limite contre le bruit des gros tubes acier, guide RAGE 2015, figure 4-1) ; en étage par défaut."
+          },
+          "organes": {
+           "type": "array",
+           "description": "Organes du tronçon, à leur ouverture maximale.",
+           "items": {
+            "type": "object",
+            "required": [
+             "type"
+            ],
+            "properties": {
+             "type": {
+              "type": "string",
+              "enum": [
+               "equilibrage",
+               "regulateurDp",
+               "kv"
+              ]
+             },
+             "nom": {
+              "type": "string"
+             },
+             "kvs": {
+              "type": "number"
+             },
+             "kv": {
+              "type": "number"
+             },
+             "dp": {
+              "type": "number"
+             },
+             "qRef": {
+              "type": "number"
+             },
+             "dpOuvert": {
+              "type": "number"
+             },
+             "plage": {
+              "type": "array",
+              "items": {
+               "type": "number"
+              },
+              "minItems": 2,
+              "maxItems": 2
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "lieu": "partout",
+   "annotations": {
+    "readOnlyHint": true,
+    "idempotentHint": true,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "chauffage_eau_glacee_lire",
+   "title": "Lire le réseau de la page",
+   "description": "Rend le réseau affiché dans la page (celui que l'utilisateur a saisi) et le résumé de son calcul.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+   },
+   "lieu": "page",
+   "annotations": {
+    "readOnlyHint": true,
+    "idempotentHint": true,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "chauffage_eau_glacee_charger",
+   "title": "Charger un réseau dans la page",
+   "description": "Remplace le réseau de la page par celui donné, dispose le synoptique s'il n'a pas de coordonnées, recalcule et rend le résumé. Le réseau remplacé reste récupérable par chauffage_eau_glacee_restaurer.",
+   "inputSchema": {
+    "type": "object",
+    "required": [
+     "reseau"
+    ],
+    "properties": {
+     "reseau": {
+      "type": "object",
+      "description": "Réseau bitube en arbre, de chaque départ de circuit (type source, avec sa pompe) jusqu'aux émetteurs (type groupe), par des nœuds (type noeud). Un tronçon va de son nœud \"de\" (côté pompe) à son nœud \"vers\" (côté émetteur) ; il porte l'aller et le retour, sa longueur se donne une fois. Les coordonnées x et y sont facultatives : la page dispose le synoptique elle-même.",
+      "required": [
+       "noeuds",
+       "troncons"
+      ],
+      "properties": {
+       "projet": {
+        "type": "string",
+        "description": "Nom de l'affaire."
+       },
+       "parametres": {
+        "type": "object",
+        "description": "Paramètres du projet ; chaque valeur absente prend sa valeur par défaut, listée dans completions.",
+        "properties": {
+         "regimes": {
+          "type": "object",
+          "description": "Régimes de température au débit nominal, en °C : chaud 70/50 et froid 7/12 par défaut.",
+          "properties": {
+           "chaud": {
+            "type": "object",
+            "properties": {
+             "depart": {
+              "type": "number"
+             },
+             "retour": {
+              "type": "number"
+             }
+            }
+           },
+           "froid": {
+            "type": "object",
+            "properties": {
+             "depart": {
+              "type": "number"
+             },
+             "retour": {
+              "type": "number"
+             }
+            }
+           }
+          }
+         },
+         "fluide": {
+          "type": "object",
+          "description": "{ nature: \"eau\" } (propriétés selon la température, tables du NIST) ou { nature: \"autre\", nom, rho (kg/m3), cp (kJ/(kg.K)), nu_mm2s (mm2/s), rhoMin et rhoMax (kg/m3 aux températures haute et basse, pour le vase) } d'après la fiche du fabricant (eau glycolée).",
+          "properties": {
+           "nature": {
+            "type": "string",
+            "enum": [
+             "eau",
+             "autre"
+            ]
+           },
+           "nom": {
+            "type": "string"
+           },
+           "rho": {
+            "type": "number"
+           },
+           "cp": {
+            "type": "number"
+           },
+           "nu_mm2s": {
+            "type": "number"
+           },
+           "rhoMin": {
+            "type": "number"
+           },
+           "rhoMax": {
+            "type": "number"
+           }
+          }
+         },
+         "fluideFroid": {
+          "type": "object",
+          "description": "Fluide du régime froid s'il diffère (même forme que fluide)."
+         },
+         "materiau": {
+          "type": "string",
+          "enum": [
+           "cuivre",
+           "inox",
+           "pvcc63",
+           "pvcc4",
+           "pex",
+           "ppr",
+           "multicouche",
+           "galva",
+           "acier",
+           "acierPression",
+           "acierLeger"
+          ],
+          "default": "acier",
+          "description": "Matériau par défaut des tronçons (voir chauffage_eau_glacee_catalogue : séries de tubes, sources, rugosités)."
+         },
+         "jCible": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Perte de charge linéique visée en Pa/m (98,1 = 10 mmCE/m, guide RAGE 2015, § 4.2) ; 0 : le plus petit tube sous jMax."
+         },
+         "jMax": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Perte de charge linéique maximale en Pa/m (147,15 = 15 mmCE/m, guide RAGE 2015 et guide COSTIC 2018, p. 79)."
+         },
+         "vMin": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Vitesse sous laquelle une alerte est levée, en m/s (0,2, guide COSTIC 2018, p. 79)."
+         },
+         "vMax": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Vitesse maximale imposée en m/s, choix de l'ingénieur (0 ou absent : aucune ; les vitesses limites contre le bruit restent en alerte)."
+         },
+         "fcomp": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Forfait des pertes singulières, en fraction des pertes linéaires (0,3, NF EN 15316-3, formule 21) ; un tronçon qui porte zeta ne l'utilise pas."
+         },
+         "rugosite": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Rugosité en mm imposée à tous les tubes (réseau existant entartré : 0,2 à 1 mm, guide Caleffi 2006, § 2.4) ; absente, celle de chaque matériau."
+         },
+         "autorite": {
+          "type": "number",
+          "description": "Autorité visée des vannes 2 voies dont le Kvs n'est pas donné (0,5, guide COSTIC 2018, p. 78)."
+         },
+         "etages": {
+          "type": "array",
+          "description": "Niveaux du bas vers le haut ; l'indice sert de champ etage aux nœuds.",
+          "items": {
+           "type": "object",
+           "required": [
+            "nom",
+            "altitude"
+           ],
+           "properties": {
+            "nom": {
+             "type": "string"
+            },
+            "altitude": {
+             "type": "number",
+             "description": "Altitude du plancher en m."
+            }
+           }
+          }
+         },
+         "vase": {
+          "type": "object",
+          "description": "Données du vase par système (chaud, froid, reversible) : { psv (bar, tarage de la soupape), volumeAutres (l, générateurs et ballons), altitude (m), tMin, tMax (°C), type (membrane), ecartFermeture (bar) } ; absentes, valeurs par défaut listées dans completions."
+         }
+        }
+       },
+       "noeuds": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "required": [
+          "id",
+          "type"
+         ],
+         "properties": {
+          "id": {
+           "type": "string"
+          },
+          "nom": {
+           "type": "string"
+          },
+          "type": {
+           "type": "string",
+           "enum": [
+            "source",
+            "noeud",
+            "groupe"
+           ],
+           "description": "source : départ de circuit et sa pompe ; noeud : piquage, coude ou pied de colonne ; groupe : émetteur (seul = true) ou groupe d'émetteurs identiques (logement, zone)."
+          },
+          "etage": {
+           "type": "integer",
+           "minimum": 0,
+           "default": 0,
+           "description": "Indice du niveau dans parametres.etages."
+          },
+          "hauteur": {
+           "type": "number",
+           "description": "Hauteur au-dessus du plancher du niveau, en m."
+          },
+          "mode": {
+           "type": "string",
+           "enum": [
+            "chauffage",
+            "eauglacee",
+            "reversible",
+            "4tubes"
+           ],
+           "default": "chauffage",
+           "description": "Départ de circuit : chauffage, eauglacee, reversible (2 tubes, plus grand diamètre des deux régimes) ou 4tubes (deux réseaux sur le même tracé)."
+          },
+          "foisonnement": {
+           "type": "number",
+           "minimum": 0,
+           "maximum": 1,
+           "description": "Départ de circuit : coefficient appliqué au seul débit de la pompe, choix de l'ingénieur (NF EN 12828+A1, § 4.3.1)."
+          },
+          "seul": {
+           "type": "boolean",
+           "default": false,
+           "description": "Groupe : true pour un émetteur seul (radiateur, ventilo-convecteur, batterie), false pour un groupe d'émetteurs."
+          },
+          "genre": {
+           "type": "string",
+           "enum": [
+            "radiateur",
+            "ventilo",
+            "plancher",
+            "batterie",
+            "autre"
+           ],
+           "description": "Émetteur : genre (affichage)."
+          },
+          "nombre": {
+           "type": "integer",
+           "minimum": 1,
+           "default": 1,
+           "description": "Groupe : nombre d'unités identiques desservies à ce point."
+          },
+          "puissance": {
+           "type": [
+            "object",
+            "number"
+           ],
+           "description": "Puissance au régime nominal en W : { chaud, froid } (un nombre vaut pour le seul régime chaud). Pour un groupe, celle d'une unité.",
+           "properties": {
+            "chaud": {
+             "type": "number",
+             "minimum": 0
+            },
+            "froid": {
+             "type": "number",
+             "minimum": 0
+            }
+           }
+          },
+          "debit": {
+           "type": [
+            "object",
+            "number"
+           ],
+           "description": "Débit imposé en l/h ({ chaud, froid }), à la place de la puissance."
+          },
+          "dpEmetteur": {
+           "type": [
+            "object",
+            "number"
+           ],
+           "description": "Émetteur : perte de charge à son débit nominal, en kPa (fiche du fabricant) ; { chaud, froid } si elle diffère."
+          },
+          "dpAntenne": {
+           "type": [
+            "object",
+            "number"
+           ],
+           "description": "Groupe : perte de charge de son point de raccordement à son émetteur le plus défavorisé, émetteur compris, en kPa."
+          },
+          "volume": {
+           "type": "number",
+           "minimum": 0,
+           "description": "Eau contenue dans l'émetteur ou dans une unité du groupe, en l (vase d'expansion)."
+          },
+          "organe": {
+           "type": "object",
+           "description": "Organe terminal : { type, kvMax (rt, m3/h), dpMin et dpMax (rta, picv, kPa), kvs (v2v, v3v, m3/h) }.",
+           "properties": {
+            "type": {
+             "type": "string",
+             "enum": [
+              "aucun",
+              "rt",
+              "rta",
+              "picv",
+              "v2v",
+              "v3v"
+             ],
+             "default": "aucun"
+            },
+            "kvMax": {
+             "type": "number"
+            },
+            "dpMin": {
+             "type": "number"
+            },
+            "dpMax": {
+             "type": "number"
+            },
+            "kvs": {
+             "type": "number"
+            }
+           }
+          },
+          "x": {
+           "type": "number"
+          },
+          "y": {
+           "type": "number"
+          }
+         }
+        }
+       },
+       "troncons": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "required": [
+          "de",
+          "vers",
+          "longueur"
+         ],
+         "properties": {
+          "id": {
+           "type": "string",
+           "description": "Identifiant ; T1, T2... par défaut."
+          },
+          "de": {
+           "type": "string",
+           "description": "Nœud côté pompe."
+          },
+          "vers": {
+           "type": "string",
+           "description": "Nœud côté émetteur."
+          },
+          "longueur": {
+           "type": "number",
+           "minimum": 0,
+           "description": "Longueur du tronçon en m, une fois : l'outil compte l'aller et le retour."
+          },
+          "materiau": {
+           "type": "string",
+           "enum": [
+            "cuivre",
+            "inox",
+            "pvcc63",
+            "pvcc4",
+            "pex",
+            "ppr",
+            "multicouche",
+            "galva",
+            "acier",
+            "acierPression",
+            "acierLeger"
+           ],
+           "description": "Matériau du tronçon ; absent, parametres.materiau."
+          },
+          "diForce": {
+           "type": "number",
+           "description": "Diamètre intérieur imposé en mm (un tube de la série, voir le catalogue) ; absent, choisi par l'outil."
+          },
+          "zeta": {
+           "type": "number",
+           "minimum": 0,
+           "description": "Somme des coefficients des accidents du tronçon, aller et retour confondus (guide COSTIC 2018, p. 86) ; absent, forfait parametres.fcomp."
+          },
+          "sousSol": {
+           "type": "boolean",
+           "description": "Pose en sous-sol (vitesse limite contre le bruit des gros tubes acier, guide RAGE 2015, figure 4-1) ; en étage par défaut."
+          },
+          "organes": {
+           "type": "array",
+           "description": "Organes du tronçon, à leur ouverture maximale.",
+           "items": {
+            "type": "object",
+            "required": [
+             "type"
+            ],
+            "properties": {
+             "type": {
+              "type": "string",
+              "enum": [
+               "equilibrage",
+               "regulateurDp",
+               "kv"
+              ]
+             },
+             "nom": {
+              "type": "string"
+             },
+             "kvs": {
+              "type": "number"
+             },
+             "kv": {
+              "type": "number"
+             },
+             "dp": {
+              "type": "number"
+             },
+             "qRef": {
+              "type": "number"
+             },
+             "dpOuvert": {
+              "type": "number"
+             },
+             "plage": {
+              "type": "array",
+              "items": {
+               "type": "number"
+              },
+              "minItems": 2,
+              "maxItems": 2
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "lieu": "page",
+   "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "chauffage_eau_glacee_restaurer",
+   "title": "Restaurer le réseau d'avant",
+   "description": "Remet dans la page le réseau qu'avait remplacé le dernier chauffage_eau_glacee_charger.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+   },
+   "lieu": "page",
+   "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "chauffage_eau_glacee_note",
+   "title": "Note de calcul",
+   "description": "Produit la note de calcul à la charte B27 (page de garde, hypothèses, synoptique, circuits et pompes, tronçons, émetteurs et réglages, vase, conclusion) pour le réseau de la page, à imprimer en PDF depuis le navigateur. Option affaire : champs de la page de garde (projet, lieu, phase, numero, reference, date, indice, moa, moaAdresse, archi, archiAdresse, etabli, verifie). L'indice ne change qu'à une nouvelle diffusion.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "affaire": {
+      "type": "object",
+      "additionalProperties": {
+       "type": "string"
+      },
+      "description": "Champs de la page de garde à reprendre (ils restent enregistrés dans la page)."
+     },
+     "sortie": {
+      "type": "string",
+      "enum": [
+       "ouvrir",
+       "telecharger",
+       "html",
+       "resume"
+      ],
+      "default": "ouvrir",
+      "description": "ouvrir : la note s'ouvre dans un nouvel onglet ; telecharger : fichier .html ; html : rend le HTML complet ; resume : titre, nom de fichier et sommaire seulement."
+     }
+    }
+   },
+   "lieu": "page",
+   "annotations": {
+    "readOnlyHint": true,
+    "idempotentHint": true,
+    "openWorldHint": false
+   }
+  }
+ ]
+}
