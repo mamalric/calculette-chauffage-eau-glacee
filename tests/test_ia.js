@@ -82,9 +82,7 @@ const OUTILS_PARTOUT = [P + "catalogue", P + "exemple", P + "calculer"];
   await test("partie commune : copie identique à la copie maîtresse des outils B27", () => {
     const m = C.copieMaitresse();
     if (!m) { console.log("   (copie maîtresse absente de ce poste : comparaison sautée)"); return; }
-    const lf = p => fs.readFileSync(p, "utf8").replace(/
-/g, "
-");   // fins de ligne : Git les change selon le poste
+    const lf = p => fs.readFileSync(p, "utf8").split("\r\n").join("\n");   // fins de ligne : Git les change selon le poste
     assert.strictEqual(lf(path.join(__dirname, "..", "src", "pilotage_ia.js")), lf(m), "recopier : python _modele/_outils/pilotage-ia/copier.py <dossier>");
   });
   await test("b27-outil.json à jour (node src/mcp_serveur.js --description > b27-outil.json)", () => {
