@@ -1,6 +1,10 @@
-/* Mécaniques communes des outils B27, reprises de la Gestion des eaux pluviales (Calculette AS) :
-   icônes data-ico, thème clair par défaut avec bascule mémorisée, onglets, bulles d'aide (i),
-   modales "À propos" et "Synthèse", message bref. Global CHARTE. */
+/* Mécaniques communes des outils B27 : icônes data-ico, thème clair par défaut avec bascule mémorisée,
+   onglets, bulles d'aide (i), modales "À propos" et "Synthèse", pastilles du résumé, message bref. Global CHARTE.
+   Copie maîtresse dans _modele/_outils/charte/ ; chaque outil en porte une copie identique, src/charte.js
+   (python copier.py <dossier>). Ne pas modifier une copie : modifier la maîtresse, puis recopier.
+   Les icônes propres à un outil s'ajoutent depuis son propre fichier, avant CHARTE.poserIcones() :
+   CHARTE.ajouterIcones({ nom: '<path d="..."/>' }) (tracés Lucide, grille de 24). La clé du thème est commune
+   à tous les outils B27 d'un même site (nom historique calculette_ef_theme) : le choix clair ou sombre les suit tous. */
 (function (racine) {
   "use strict";
   // Tracés Lucide (licence ISC) sur une grille de 24
@@ -49,6 +53,7 @@
     const t = taille || 16;
     return `<svg class="ico" width="${t}" height="${t}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TRACES[nom] || TRACES.info}</svg>`;
   }
+  function ajouterIcones(traces) { Object.assign(TRACES, traces || {}); }
   function poserIcones(racineDom) {
     (racineDom || document).querySelectorAll("[data-ico]").forEach(el => {
       if (el.dataset.icoPose) return;
@@ -58,7 +63,7 @@
   }
 
   // ----- Thème : clair par défaut, choix mémorisé dans le navigateur
-  const CLE_THEME = "calculette_ch_theme";
+  const CLE_THEME = "calculette_ef_theme";
   function appliquerTheme(t) {
     document.documentElement.dataset.theme = t;
     const b = $("btnTheme");
@@ -228,5 +233,5 @@
   document.addEventListener("DOMContentLoaded", mesurerEntete);
   mesurerEntete();
 
-  racine.CHARTE = { ico, poserIcones, initTheme, initOnglets, montrerOnglet, initAide, poserAides, fermerAide, initModales, message, resume, esc };
+  racine.CHARTE = { ico, ajouterIcones, poserIcones, initTheme, initOnglets, montrerOnglet, initAide, poserAides, fermerAide, initModales, message, resume, esc };
 })(this);

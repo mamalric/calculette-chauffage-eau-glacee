@@ -1,0 +1,6 @@
+/* Règles propres à cet outil, sorties de sa copie de la charte le 2026-12-14. */
+#synoptique .troncon .trace.aller{stroke:var(--aller,#c0392b);stroke-width:1.7}#synoptique .troncon .trace.retour{stroke:var(--retour,#2b6cb0);stroke-width:1.7}
+#synoptique .troncon.choisi .trace.aller,#synoptique .troncon.choisi .trace.retour{stroke-width:2.8}
+/* Calculette Chauffage et eau glacée : organes d'un tronçon dans le panneau de sélection */
+.sel-org{border:1px solid var(--ligne);border-radius:var(--rayon-s);padding:8px 10px;margin-top:8px}
+.sel-org-tete{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
