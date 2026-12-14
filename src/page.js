@@ -651,7 +651,9 @@
     return L.join("\n");
   }
   const APROPOS = {
-    versions: [{ v: "v1", date: "2026-11-29", titre: "Première version",
+    versions: [{ v: "v2", date: "2026-12-14", titre: "Boutons en icônes",
+        texte: "En haut de la page, Ouvrir, Enregistrer, Synthèse et Note de calcul ne montrent plus que leur icône (le nom s'affiche au survol), le pilotage par une IA a sa propre icône, dont la couleur et la pastille disent l'état, et les boutons ne tournent plus au survol." },
+      { v: "v1", date: "2026-11-29", titre: "Première version",
       texte: "Réseaux bitubes de chauffage et d'eau glacée saisis sur un synoptique par niveaux (repris de la Calculette Eau froide) : circuits, émetteurs et groupes, tronçons et organes. Débits, diamètres, pertes de charge, HMT des pompes, équilibrage au débit nominal, deux régimes sur un même tracé, vase d'expansion, note de calcul à la charte B27." }],
     outil: [["Domaine", "réseaux fermés de chauffage (jusqu'à 105 °C, NF EN 12828+A1) et d'eau glacée, en arborescence, au débit nominal"], ["Contrôle du moteur", "node tests/test_hydraulique.js"]],
     methode: `<p><b>Débits.</b> q = P / (ρ·cp·Δθ) au régime nominal (NF DTU 65.16 P1-1, § 6.1.5.1), sans simultanéité.</p>
