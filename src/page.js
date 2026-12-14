@@ -651,7 +651,9 @@
     return L.join("\n");
   }
   const APROPOS = {
-    versions: [{ v: "v2", date: "2026-12-14", titre: "Boutons en icônes",
+    versions: [{ v: "v3", date: "2026-12-14", titre: "Passage jour / nuit animé",
+        texte: "Le passage du thème clair au thème sombre s'ouvre en cercle depuis le bouton et le soleil et la lune se remplacent, comme dans la Bible technique. Le choix est désormais commun à tous les outils." },
+      { v: "v2", date: "2026-12-14", titre: "Boutons en icônes",
         texte: "En haut de la page, Ouvrir, Enregistrer, Synthèse et Note de calcul ne montrent plus que leur icône (le nom s'affiche au survol), le pilotage par une IA a sa propre icône, dont la couleur et la pastille disent l'état, et les boutons ne tournent plus au survol." },
       { v: "v1", date: "2026-11-29", titre: "Première version",
       texte: "Réseaux bitubes de chauffage et d'eau glacée saisis sur un synoptique par niveaux (repris de la Calculette Eau froide) : circuits, émetteurs et groupes, tronçons et organes. Débits, diamètres, pertes de charge, HMT des pompes, équilibrage au débit nominal, deux régimes sur un même tracé, vase d'expansion, note de calcul à la charte B27." }],
