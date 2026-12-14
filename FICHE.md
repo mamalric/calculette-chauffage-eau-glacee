@@ -5,7 +5,7 @@ type: application
 statut: en_cours
 pitch: Réseaux de chauffage et d'eau glacée sur synoptique : débits, diamètres, pompes, équilibrage, vase et note de calcul.
 cree: 2026-11-29
-maj: 2026-11-30
+maj: 2026-12-14
 tags: [chauffage, eau-glacee, hydraulique, calculette, nf-en-12828, equilibrage]
 stack: HTML + CSS + JS vanilla, une seule page, sans build (comme la Calculette Eau froide)
 lancer: double-clic sur start.bat (serveur local, port 8793) ou ouvrir index.html ; tests : node tests/test_hydraulique.js et node tests/test_ia.js
